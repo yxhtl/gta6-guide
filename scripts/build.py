@@ -5,6 +5,7 @@ Reads CSV data files, applies HTML templates, generates all pages + sitemap.
 Usage: python scripts/build.py
 """
 
+import re
 import csv
 import hashlib
 import html as _html
@@ -42,6 +43,16 @@ def read_template(name):
 
 def write_page(rel_path, content):
     """Write a generated HTML page."""
+    # AUDIT_HOLD_NOINDEX: keep this dormant GTA6 guide out of search while it is a cleanup candidate.
+    if rel_path.endswith(".html"):
+        if 'name="robots"' in content:
+            content = re.sub(r'<meta[^>]+name="robots"[^>]*>', '<meta name="robots" content="noindex, nofollow">', content, count=1)
+        else:
+            content = content.replace("<head>", '<head>\n<meta name="robots" content="noindex, nofollow">', 1)
+    return _write_page_original(rel_path, content)
+
+def _write_page_original(rel_path, content):
+    """Actual writer (kept separate so the noindex guard applies to every generated page)."""
     # Prevent path traversal
     if ".." in rel_path or rel_path.startswith(("/", "\\")):
         raise ValueError(f"Invalid path (traversal attempt): {rel_path}")
