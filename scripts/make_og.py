@@ -120,7 +120,7 @@ def main() -> None:
     spaced_text(draw, "GUIDE", 289, guide_font, (56, 232, 242), 15)
 
     spaced_text(draw, "CHEAT CODE FINDER", 389, sub_font, (255, 225, 113), 6)
-    spaced_text(draw, "61 CHEATS  ·  17 PUBLISHED D-PAD CODES", 438, info_font, (221, 211, 240), 2)
+    spaced_text(draw, "61 CHEATS  ·  61 COPY-READY D-PAD CODES", 438, info_font, (221, 211, 240), 2)
     draw.text((W / 2, 601), "gta6.yxhtl.com", font=url_font, fill=(137, 236, 242), anchor="mm")
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

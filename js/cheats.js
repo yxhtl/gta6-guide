@@ -5,7 +5,6 @@
   const cards = Array.from(grid.querySelectorAll(".cheat-card"));
   const searchInput = document.getElementById("cheat-search");
   const clearButton = document.getElementById("search-clear");
-  const readyOnly = document.getElementById("ready-only");
   const resultCount = document.getElementById("result-count");
   const emptyState = document.getElementById("empty-state");
   const resetButton = document.getElementById("reset-filters");
@@ -37,20 +36,18 @@
 
   function applyFilters(options = {}) {
     const tokens = searchTokens();
-    const onlyReady = readyOnly.checked;
     let visible = 0;
 
     cards.forEach((card) => {
       const haystack = card.dataset.search || "";
       const matchesCategory = activeCategory === "all" || card.dataset.category === activeCategory;
-      const matchesReady = !onlyReady || card.dataset.hasCode === "true";
       const matchesSearch = tokens.every((token) => haystack.includes(token));
-      const show = matchesCategory && matchesReady && matchesSearch;
+      const show = matchesCategory && matchesSearch;
       card.hidden = !show;
       if (show) visible += 1;
     });
 
-    const isDefaultView = activeCategory === "all" && !onlyReady && tokens.length === 0;
+    const isDefaultView = activeCategory === "all" && tokens.length === 0;
     resultCount.textContent = isDefaultView
       ? `Showing all ${total} cheats`
       : `Showing ${visible} of ${total} cheats`;
@@ -87,11 +84,6 @@
     searchInput.focus();
   });
 
-  readyOnly.addEventListener("change", () => {
-    applyFilters({ announce: true });
-    track("filter_confirmed_codes");
-  });
-
   filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
       setCategory(button.dataset.filter);
@@ -102,7 +94,6 @@
 
   resetButton.addEventListener("click", () => {
     searchInput.value = "";
-    readyOnly.checked = false;
     setCategory("all");
     applyFilters({ announce: true });
     searchInput.focus();

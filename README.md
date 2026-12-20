@@ -5,9 +5,8 @@
 A focused, fan-made GTA 6 cheat finder. GTA VI released on 19 November 2026 for PS5 and Xbox Series X|S; this site was rebuilt after launch around one useful tool:
 
 - All 61 cheats in a searchable, filterable list.
-- The 17 D-pad sequences that public guides have published, with one-click copy.
+- All 61 D-pad sequences, matched across two full updated guide tables, with one-click copy.
 - Every unlock requirement, including notes where the checked guides disagree.
-- Clear labels for the 44 cheats whose inputs are not yet published.
 - No recycled GTA 5 phone cheats, fake sequences, accounts or downloads.
 
 The old pre-launch pages (pre-order predictions, empty mission/weapon/vehicle sections) were removed from the repository so they cannot mislead visitors.
@@ -32,14 +31,14 @@ python -m unittest discover -s tests -v    # data, links, canonical, stale-conte
 
 ## Editing the cheat data
 
-Each entry in `data/cheats.json` has `id`, `category`, `name`, `effect`, `unlock` and an optional `code` and `note`. `code` is either `null` or a string of D-pad arrows (`↑ ↓ ← →`). Keep a sequence out of the file unless a reliable public source publishes it. Unlock conflicts go in `note`, not an invented certainty. Category totals in the JSON are checked by the builder and tests.
+Each entry in `data/cheats.json` has `id`, `category`, `name`, `effect`, `unlock`, `code` and an optional `note`. `code` is a string of D-pad arrows (`↑ ↓ ← →`). Keep a sequence only when a reliable public source publishes it and the builder/tests pass. Unlock conflicts go in `note`, not an invented certainty. Category totals in the JSON are checked by the builder and tests.
 
 ## Evidence and limits
 
 - Launch status: Rockstar Games, "Grand Theft Auto VI Now Available" (19 Nov 2026).
-- 61-cheat total, entry method and save warning: Eurogamer (updated 28 Nov 2026).
-- Published sequences and unlock requirements: GameLeap (22 Nov 2026) and Vandal (19 Nov 2026), compared on 20 Dec 2026.
-- We have not personally play-tested every input. Codes and requirements can change with game updates; the site states this and flags disputed requirements.
+- Full 61-code tables: ShiftDelete (updated 2 Dec 2026; says it cross-checked PowerPyx, GameSpot and GamesRadar) and Game8 (updated 16 Dec 2026). All 61 sequences matched between them when compared on 20 Dec 2026.
+- Unlock conditions and save/trophy warning: VGC (updated 4 Dec 2026), Eurogamer (updated 28 Nov 2026), plus earlier checks against GameLeap (22 Nov 2026) and Vandal (19 Nov 2026).
+- We have not personally play-tested every input. Codes and requirements can change with game updates; the site states this and flags disputed requirements (for example Cycle Weather's unlock condition).
 - Source URLs and the check date are shown on the cheat page.
 
 ## Deploy

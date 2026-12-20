@@ -48,7 +48,7 @@ def load_cheats() -> dict:
         if code is not None:
             assert code and set(code) <= ALLOWED_ARROWS, f"bad D-pad sequence: {cheat['id']}"
             assert 7 <= len(code) <= 12, f"unexpected sequence length: {cheat['id']}"
-    assert sum(c.get("code") is not None for c in cheats) == 17, "expected 17 published codes"
+    assert all(c.get("code") for c in cheats), "every cheat should now have a D-pad sequence"
     return data
 
 
@@ -163,14 +163,14 @@ def page_home(data: dict) -> str:
     cheats = data["cheats"]
     total = len(cheats)
     codes = sum(c.get("code") is not None for c in cheats)
-    pending = total - codes
+    category_count = len(data["categories"])
     content = f"""
 <section class="home-hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <p class="eyebrow">Fan-made lookup · Checked {UPDATED_HUMAN}</p>
       <h1 class="display">GTA 6 cheat codes,<br><span class="gradient-text">without the scavenger hunt.</span></h1>
-      <p class="hero-lede">Grand Theft Auto VI is out now on PS5 and Xbox Series X|S. Search all 61 cheats, copy a published D-pad sequence, and see exactly what unlocks it.</p>
+      <p class="hero-lede">Grand Theft Auto VI is out now on PS5 and Xbox Series X|S. Search all 61 cheats, copy the D-pad sequence, and see exactly what unlocks it.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="/cheats.html">Open the cheat finder <span aria-hidden="true">→</span></a>
         <a class="btn btn-secondary" href="#how-cheats-work">How cheats work <span aria-hidden="true">↓</span></a>
@@ -181,13 +181,13 @@ def page_home(data: dict) -> str:
       <p class="status-kicker">Cheat index · Grand Theft Auto VI</p>
       <div class="status-total"><strong>{total}</strong><span>cheats indexed</span></div>
       <div class="status-split">
-        <div class="status-cell ready"><span class="number">{codes}</span><span class="label">published D-pad codes</span></div>
-        <div class="status-cell pending"><span class="number">{pending}</span><span class="label">requirements, code pending</span></div>
+        <div class="status-cell ready"><span class="number">{codes}</span><span class="label">D-pad codes ready to copy</span></div>
+        <div class="status-cell accent"><span class="number">{category_count}</span><span class="label">cheat categories</span></div>
       </div>
       <div class="status-foot" aria-hidden="true">
         <span class="dp-mini">↑</span><span class="dp-mini">→</span><span class="dp-mini">↓</span><span class="dp-mini">←</span><span class="dp-mini">↑</span><span class="dp-mini">←</span><span class="dp-mini">↓</span><span class="dp-mini">→</span>
       </div>
-      <p class="status-foot-caption">The $250,000 money cheat is one of the {codes} sequences you can copy now.</p>
+      <p class="status-foot-caption">All {codes} inputs matched in two updated guide tables. The $250,000 money cheat is one tap away.</p>
     </aside>
   </div>
 </section>
@@ -195,14 +195,14 @@ def page_home(data: dict) -> str:
 <section class="section" aria-labelledby="finder-heading">
   <div class="wrap">
     <div class="section-heading">
-      <h2 id="finder-heading">One list. The useful part first.</h2>
-      <p>No walls of old cheat tables. No made-up button strings. Every card tells you whether a D-pad sequence has been published and what you need to unlock it.</p>
+      <h2 id="finder-heading">One list. Every code.</h2>
+      <p>No walls of old cheat tables. No recycled phone numbers. Search all 61 cheats, copy the D-pad input, and check what unlocks it.</p>
     </div>
     <div class="feature-grid">
       <article class="panel feature-card main">
         <span class="micro-tag">Start here</span>
         <h3>Find the cheat. Copy the input.</h3>
-        <p>Search by effect, filter by category, or show only the {codes} cheats with a published sequence. The arrows are ready to read on your phone while you play.</p>
+        <p>Search by effect or filter by category. Every entry has a copyable D-pad sequence, ready to read on your phone while you play.</p>
         <a class="btn btn-primary" href="/cheats.html">Browse all {total} cheats <span aria-hidden="true">→</span></a>
       </article>
       <article class="panel feature-card">
@@ -241,14 +241,14 @@ def page_home(data: dict) -> str:
     </div>
     <div class="callout info" style="margin-top: 16px;">
       <span class="callout-icon" aria-hidden="true">i</span>
-      <div><strong>Why are some codes missing?</strong> We only print a sequence when the public guides we compared agree on it. The other {pending} cheats still show their unlock requirements, but their inputs are waiting on a reliable source.</div>
+      <div><strong>All {codes} inputs are here.</strong> We matched the full D-pad list from ShiftDelete (updated 2 Dec 2026) against Game8 (updated 16 Dec 2026): all {codes} agreed. Where guides still disagree on an unlock condition, the card says so.</div>
     </div>
   </div>
 </section>
 """
     return layout(
         title="GTA6 Guide — Search 61 GTA 6 Cheat Codes & Unlock Requirements",
-        description="Search all 61 GTA 6 cheats, copy the 17 published D-pad codes, and check every unlock requirement. No old GTA 5 phone numbers. Updated 20 Dec 2026.",
+        description="Search all 61 GTA 6 cheats, copy any D-pad code, and check every unlock requirement. No old GTA 5 phone numbers. Updated 20 Dec 2026.",
         path="/",
         content=content,
         body_class="page-home",
@@ -256,18 +256,14 @@ def page_home(data: dict) -> str:
 
 
 def render_cheat_card(cheat: dict, category_label: str) -> str:
-    code = cheat.get("code")
-    has_code = code is not None
+    code = cheat["code"]
     search_parts = [cheat["name"], cheat["effect"], cheat["unlock"], category_label, cheat.get("note", "")]
-    if not has_code:
-        search_parts.append("missing not published pending")
     search_value = re.sub(r"\s+", " ", " ".join(search_parts)).strip().lower()
     search_value = esc(search_value)
     note = cheat.get("note")
     note_html = f'<p class="cheat-note"><strong>Note:</strong> {esc(note)}</p>' if note else ""
-    if has_code:
-        dirs = "".join(f'<span class="dir" aria-hidden="true">{esc(ch)}</span>' for ch in code)
-        action = f"""
+    dirs = "".join(f'<span class="dir" aria-hidden="true">{esc(ch)}</span>' for ch in code)
+    action = f"""
       <div class="cheat-action">
         <div class="code-seq" role="img" aria-label="D-pad sequence: {esc(arrow_names(code))}">{dirs}</div>
         <button class="copy-btn" type="button" data-code="{esc(code)}" data-code-name="{esc(cheat['name'])}" aria-label="Copy D-pad sequence for {esc(cheat['name'])}">
@@ -275,16 +271,10 @@ def render_cheat_card(cheat: dict, category_label: str) -> str:
           <span class="copy-label">Copy code</span>
         </button>
       </div>"""
-        badge = '<span class="badge ready">Code published</span>'
-        card_class = "cheat-card has-code"
-    else:
-        action = '<div class="no-code">No widely published D-pad sequence yet</div>'
-        badge = '<span class="badge pending">Code not published</span>'
-        card_class = "cheat-card no-code-card"
     return f"""
-    <article class="{card_class}" id="cheat-{esc(cheat['id'])}" data-category="{esc(cheat['category'])}" data-has-code="{str(has_code).lower()}" data-search="{search_value}">
+    <article class="cheat-card has-code" id="cheat-{esc(cheat['id'])}" data-category="{esc(cheat['category'])}" data-has-code="true" data-search="{search_value}">
       <div class="cheat-body">
-        <div class="cheat-meta"><span class="tag">{esc(category_label)}</span>{badge}</div>
+        <div class="cheat-meta"><span class="tag">{esc(category_label)}</span><span class="badge ready">Code checked</span></div>
         <h3 class="cheat-name">{esc(cheat['name'])}</h3>
         <p class="cheat-effect">{esc(cheat['effect'])}</p>
         <p class="cheat-unlock"><span class="unlock-label">Unlock</span><span>{esc(cheat['unlock'])}</span></p>
@@ -298,16 +288,10 @@ def page_cheats(data: dict) -> str:
     cats = data["categories"]
     cat_labels = {c["id"]: c["label"] for c in cats}
     cat_order = {c["id"]: i for i, c in enumerate(cats)}
-    indexed = list(enumerate(data["cheats"]))
-    # Published inputs lead the page, then requirements-only entries by category.
-    ordered = sorted(
-        indexed,
-        key=lambda pair: (0 if pair[1].get("code") is not None else 1, cat_order[pair[1]["category"]], pair[0]),
-    )
-    cheats = [pair[1] for pair in ordered]
+    # Python's sort is stable, so the source order is kept within each category.
+    cheats = sorted(data["cheats"], key=lambda c: cat_order[c["category"]])
     total = len(cheats)
     codes = sum(c.get("code") is not None for c in cheats)
-    pending = total - codes
 
     cards = "".join(render_cheat_card(c, cat_labels[c["category"]]) for c in cheats)
     category_buttons = [f'<button class="chip" type="button" data-filter="all" aria-pressed="true">All <span class="count">{total}</span></button>']
@@ -320,7 +304,7 @@ def page_cheats(data: dict) -> str:
     faqs = [
         (
             "Are GTA 6 cheat codes the same on PS5 and Xbox?",
-            "Yes. Every published sequence uses the D-pad, so the arrows are the same on both consoles. Only the shoulder buttons to open the cheat input differ: hold L1 + R1 on PS5, or LB + RB on Xbox.",
+            "Yes. Every GTA 6 cheat uses a D-pad sequence, so the arrows are the same on both consoles. Only the shoulder buttons to open the cheat input differ: hold L1 + R1 on PS5, or LB + RB on Xbox.",
         ),
         (
             "Why isn't the cheat working?",
@@ -332,15 +316,15 @@ def page_cheats(data: dict) -> str:
         ),
         (
             f"Is there a GTA 6 money cheat?",
-            f"Yes. The $250,000 money cheat is one of the {codes} published sequences. Finish the story, then enter ↑ → ↓ ← ↑ ← ↓ →. There is no invincibility or health cheat; Body Armor and No Fall Damage are the closest options.",
+            "Yes. The $250,000 money cheat is in the list. Finish the story, then enter ↑ → ↓ ← ↑ ← ↓ →. There is no invincibility or health cheat; Body Armor and No Fall Damage are the closest options.",
         ),
         (
             "Can I use GTA 5 phone cheats in GTA 6?",
             "No. GTA 5 uses phone numbers for its cheats. GTA 6 uses D-pad sequences entered through the in-game phone while you hold the shoulder buttons, so the old numbers do not apply.",
         ),
         (
-            f"Why do only {codes} of {total} cheats show a code?",
-            "Because an unlock requirement is not a D-pad sequence. We print a code only when the guides we compared agree on it. The other entries show their known unlock requirements, but no sequence has been published widely enough to list here yet.",
+            f"Are all {codes} GTA 6 cheat codes on this page?",
+            f"Yes. Every D-pad sequence matched in two full updated lists: ShiftDelete (updated 2 Dec 2026) and Game8 (updated 16 Dec 2026). ShiftDelete says it cross-checked PowerPyx, GameSpot and GamesRadar. We have not personally pressed every sequence on a console; if a patch changes one, the card and source notes will be updated.",
         ),
     ]
     faq_html = "\n".join(
@@ -358,7 +342,7 @@ def page_cheats(data: dict) -> str:
     web_schema = {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "name": "GTA 6 Cheat Codes — Published D-Pad Sequences and Unlock Requirements",
+        "name": "GTA 6 Cheat Codes — All 61 D-Pad Sequences and Unlock Requirements",
         "url": BASE_URL + "/cheats.html",
         "dateModified": UPDATED_ISO,
         "isPartOf": {"@type": "WebSite", "name": "GTA6 Guide", "url": BASE_URL + "/"},
@@ -375,9 +359,9 @@ def page_cheats(data: dict) -> str:
 <section class="page-hero">
   <div class="wrap">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span class="sep" aria-hidden="true">/</span><span>Cheat codes</span></nav>
-    <p class="eyebrow">Checked {UPDATED_HUMAN} · {total} cheats · {codes} published codes</p>
+    <p class="eyebrow">Checked {UPDATED_HUMAN} · {total} cheats · {codes} D-pad codes</p>
     <h1 class="display page-title">GTA 6 <span class="gradient-text">cheat codes</span></h1>
-    <p class="page-lede">Every GTA 6 cheat in one searchable list. The {codes} D-pad sequences that public guides have published are ready to copy; the other {pending} currently show their unlock requirements only.</p>
+    <p class="page-lede">Every GTA 6 cheat in one searchable list. All {codes} D-pad sequences are ready to copy, with the unlock condition beside each one.</p>
     <div class="cheat-intro">
       <section class="quickstart" id="how-to-enter" aria-labelledby="enter-heading">
         <div class="quickstart-head">
@@ -394,7 +378,7 @@ def page_cheats(data: dict) -> str:
         </ol>
       </section>
       <div class="callout"><span class="callout-icon" aria-hidden="true">!</span><div><strong>Save first.</strong> Any active cheat disables saving and achievements/trophies for that session. The money cheat is for messing around, not for building a save.</div></div>
-      <div class="callout info"><span class="callout-icon" aria-hidden="true">i</span><div><strong>How this list is checked:</strong> a code appears when matching sequences show up in the guide tables we compared. Missing inputs are left blank instead of guessed, and conflicting unlock notes are flagged on the card.</div></div>
+      <div class="callout info"><span class="callout-icon" aria-hidden="true">i</span><div><strong>How this list is checked:</strong> all {codes} sequences matched in the full tables from ShiftDelete (updated 2 Dec) and Game8 (updated 16 Dec). Conflicting unlock conditions are flagged on the card rather than hidden.</div></div>
     </div>
   </div>
 </section>
@@ -414,12 +398,11 @@ def page_cheats(data: dict) -> str:
         <div class="chip-set" role="group" aria-label="Filter cheats by category">
           {chips_html}
         </div>
-        <label class="ready-toggle" for="ready-only"><input type="checkbox" id="ready-only"> Only published codes <span>({codes})</span></label>
       </div>
     </div>
     <div class="result-line">
       <p id="result-count" role="status" aria-live="polite">Showing all {total} cheats</p>
-      <span class="legend"><span class="legend-dot" aria-hidden="true"></span> Published sequences are highlighted</span>
+      <span class="legend"><span class="legend-dot" aria-hidden="true"></span> All {codes} sequences matched in two updated guides</span>
     </div>
     <div class="cheat-grid" id="cheat-grid">
 {cards}
@@ -446,22 +429,24 @@ def page_cheats(data: dict) -> str:
         <h2>Sources &amp; update notes</h2>
         <p>This page compares public guide tables; it is not a record of our own controller tests. Last checked {UPDATED_HUMAN}.</p>
         <ul>
-          <li><a href="https://www.eurogamer.net/all-gta-6-cheats" target="_blank" rel="noopener noreferrer">Eurogamer — All GTA 6 cheat codes on PS5 and Xbox Series X</a> <span class="source-date">(updated 28 Nov 2026)</span>. Used for the 61-cheat total, effects, entry steps and save warning.</li>
-          <li><a href="https://www.gameleap.com/articles/gta-6-cheats-codes" target="_blank" rel="noopener noreferrer">GameLeap — GTA 6 Cheats: All 61 Cheat Codes and Unlock Requirements</a> <span class="source-date">(22 Nov 2026)</span>. Used for published sequences and per-cheat unlock requirements.</li>
-          <li><a href="https://vandal.elespanol.com/en/grand-theft-auto-6/gta-6-cheats.html" target="_blank" rel="noopener noreferrer">Vandal — GTA 6 Cheats (PS5, Xbox Series X|S): All Codes and Requirements</a> <span class="source-date">(19 Nov 2026)</span>. Used as a cross-check for the {codes} published sequences and unlock requirements.</li>
+          <li><a href="https://shiftdelete.net/en/gta-6-cheats" target="_blank" rel="noopener noreferrer">ShiftDelete — GTA 6 Cheats: All 61 Codes and How to Unlock Them</a> <span class="source-date">(updated 2 Dec 2026)</span>. Full table of {codes} sequences; the article says it compared PowerPyx, GameSpot and GamesRadar and corrected three typos in circulating lists.</li>
+          <li><a href="https://game8.co/games/GTA-6/archives/638611" target="_blank" rel="noopener noreferrer">Game8 — List of All 61 Cheats and How to Unlock Them</a> <span class="source-date">(updated 16 Dec 2026)</span>. Full table of {codes} sequences; every input matched ShiftDelete when checked on {UPDATED_HUMAN}.</li>
+          <li><a href="https://www.videogameschronicle.com/guide/gta-6-cheats-how-to-unlock/" target="_blank" rel="noopener noreferrer">VGC — GTA 6 cheats: All the codes and how to unlock them</a> <span class="source-date">(updated 4 Dec 2026)</span>. Used for unlock requirements and the save/trophy warning.</li>
+          <li><a href="https://www.eurogamer.net/all-gta-6-cheats" target="_blank" rel="noopener noreferrer">Eurogamer — All GTA 6 cheat codes on PS5 and Xbox Series X</a> <span class="source-date">(updated 28 Nov 2026)</span>. Used for the category counts, entry steps and save warning.</li>
+          <li>Earlier checks: <a href="https://www.gameleap.com/articles/gta-6-cheats-codes" target="_blank" rel="noopener noreferrer">GameLeap</a> (22 Nov 2026) and <a href="https://vandal.elespanol.com/en/grand-theft-auto-6/gta-6-cheats.html" target="_blank" rel="noopener noreferrer">Vandal</a> (19 Nov 2026), used as a third read on unlock requirements.</li>
           <li><a href="https://www.rockstargames.com/newswire/article/39akk424a9oo53/grand-theft-auto-vi-now-available" target="_blank" rel="noopener noreferrer">Rockstar Games — Grand Theft Auto VI Now Available</a> <span class="source-date">(19 Nov 2026)</span>. Used for the launch status on the home page.</li>
         </ul>
-        <p style="margin-top: 12px;">Found a newly published sequence or a mistake? Email <a href="mailto:yxhtl@proton.me">yxhtl@proton.me</a> with a public source. We will re-check before adding it.</p>
+        <p style="margin-top: 12px;">Found a wrong code or a requirement that changed? Email <a href="mailto:yxhtl@proton.me">yxhtl@proton.me</a> with a public source. We will re-check before changing the table.</p>
       </div>
-      <p class="updated-line"><span><strong>Last checked:</strong> {UPDATED_HUMAN}</span><span><strong>Total:</strong> {total} cheats</span><span><strong>Published sequences:</strong> {codes}</span></p>
+      <p class="updated-line"><span><strong>Last checked:</strong> {UPDATED_HUMAN}</span><span><strong>Total:</strong> {total} cheats</span><span><strong>Sequences matched:</strong> {codes}</span></p>
     </div>
   </div>
 </section>
 <script src="/js/cheats.js" defer></script>
 """
     return layout(
-        title="GTA 6 Cheat Codes: All 61 Cheats & Published D-Pad Codes",
-        description="Search all 61 GTA 6 cheats by type. Copy 17 published D-pad codes, see unlock requirements, and learn how cheats work on PS5 and Xbox.",
+        title="GTA 6 Cheat Codes: All 61 D-Pad Codes & Unlock Requirements",
+        description="Search all 61 GTA 6 cheats by type. Copy every D-pad code, see what unlocks it, and learn how cheats work on PS5 and Xbox.",
         path="/cheats.html",
         content=content,
         body_class="page-cheats",
@@ -482,13 +467,13 @@ def page_about() -> str:
   <div class="wrap">
     <div class="prose">
       <h2>What this site is</h2>
-      <p>GTA6 Guide is a fan-made resource for Grand Theft Auto VI. It was rebuilt after launch around a single searchable list of the game's 61 cheats. For each one we show the effect, the unlock requirement and, where public guides have published it, the D-pad sequence.</p>
+      <p>GTA6 Guide is a fan-made resource for Grand Theft Auto VI. It was rebuilt after launch around a single searchable list of the game's 61 cheats. For each one we show the effect, the unlock requirement and the D-pad sequence.</p>
       <p>Grand Theft Auto VI launched on 19 November 2026 for PlayStation 5 and Xbox Series X|S. The old pre-launch pages on this domain were removed so they could not send visitors to stale information.</p>
-      <h2>How codes are marked</h2>
-      <p><strong>Code published</strong> means a D-pad sequence matched in the public guide tables we compared. <strong>Code not published</strong> means the requirement is listed but no reliable sequence was available yet. We leave the code blank rather than filling it with a guess.</p>
-      <p>We have not personally play-tested every sequence. Codes and requirements can change with a game update, and guides disagree on a few details; those cases are flagged on the relevant card. The source list and check date are on the <a href="/cheats.html">cheat codes page</a>.</p>
+      <h2>How codes are checked</h2>
+      <p>All 61 D-pad sequences matched in two full public guide tables updated after launch: ShiftDelete (2 December 2026) and Game8 (16 December 2026). ShiftDelete says it compared PowerPyx, GameSpot and GamesRadar and corrected three typos in other circulating lists. We also cross-read VGC, Eurogamer, GameLeap and Vandal for the unlock conditions.</p>
+      <p>We have not personally play-tested every sequence. Codes and requirements can change with a game update, and guides still disagree on a few unlock conditions; those cases are flagged on the relevant card. The full source list and check date are on the <a href="/cheats.html">cheat codes page</a>.</p>
       <h2>Corrections</h2>
-      <p>If a code is wrong, a requirement has changed, or a new sequence has been published with a public source, email <a href="mailto:yxhtl@proton.me">yxhtl@proton.me</a>. Include the cheat name, the input you saw and where it was published.</p>
+      <p>If a code is wrong or a requirement has changed, email <a href="mailto:yxhtl@proton.me">yxhtl@proton.me</a>. Include the cheat name, the input you saw and where it was published.</p>
       <h2>Independence</h2>
       <p>GTA6 Guide is not affiliated with, endorsed by or connected to Rockstar Games or Take-Two Interactive. “Grand Theft Auto”, “GTA”, “GTA 6” and related names, logos and characters belong to their respective owners. Game facts are reported for informational purposes.</p>
       <p class="updated-line"><span><strong>Last updated:</strong> {UPDATED_HUMAN}</span></p>
@@ -603,7 +588,7 @@ def main() -> None:
     }
     for name, text in pages.items():
         write_page(name, text)
-    print(f"Built {len(pages)} files. Cheats: {len(data['cheats'])}; published codes: {sum(c.get('code') is not None for c in data['cheats'])}.")
+    print(f"Built {len(pages)} files. Cheats: {len(data['cheats'])}; D-pad codes: {sum(c.get('code') is not None for c in data['cheats'])}.")
 
 
 if __name__ == "__main__":

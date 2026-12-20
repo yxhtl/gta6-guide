@@ -15,7 +15,7 @@ python -m unittest discover -s tests -v
 
 ## Architecture
 
-- `data/cheats.json` — single source of truth: categories, 61 cheats, 17 published D-pad sequences, optional notes. `code: null` means the input is not widely published; do not fill it with a guess.
+- `data/cheats.json` — single source of truth: categories, 61 cheats, 61 D-pad sequences, optional notes. Every `code` is a string of arrows; do not replace one with a guess.
 - `scripts/build.py` — standard-library generator. Produces `index.html`, `cheats.html`, `about.html`, `privacy.html`, `404.html`, `sitemap.xml`, `robots.txt`. Page copy is in this file; edit it there.
 - `scripts/make_og.py` — optional Pillow script for `css/og-image.png`.
 - `tests/test_site.py` — regenerates pages and checks data counts, internal links, duplicate IDs, canonical/noindex, source-era stale phrases, old paths removed and sitemap.
@@ -26,12 +26,12 @@ python -m unittest discover -s tests -v
 
 - Launch fact: GTA VI launched 19 November 2026 on PS5 and Xbox Series X|S (Rockstar newswire).
 - Cheats: finish the main story first; each cheat then has its own unlock task. Using cheats disables saving and achievements/trophies for that session. Input uses D-pad only, same on PS5/Xbox; hold L1+R1 or LB+RB from the in-game phone.
-- The data was compiled 20 Dec 2026 from public guides (Eurogamer, GameLeap, Vandal) listed on `cheats.html`. We have not play-tested every sequence; say "published" not "verified by us".
-- Do not add GTA 5 phone numbers or unsupported sequences. Keep the 17/44 split until sources support a change, and update tests/counts with data.
+- Refreshed 20 Dec 2026: all 61 sequences matched between two full updated tables, ShiftDelete (2 Dec; says it cross-checked PowerPyx, GameSpot and GamesRadar) and Game8 (16 Dec). Unlock conditions also cross-read against VGC (4 Dec), Eurogamer (28 Nov), GameLeap (22 Nov) and Vandal (19 Nov). We have not play-tested every sequence; say "matched in two sources", not "verified by us".
+- Do not add GTA 5 phone numbers or unsupported sequences. The earlier 17/44 split is obsolete; all 61 codes are published and rendered. When upstream changes, update data, tests and counts together. Cycle Weather has conflicting unlock reports; keep the note in `data/cheats.json`.
 - `noindex` belongs only on `404.html`. All other pages must have a self-referencing canonical and no `noindex`.
 - Visible copy is English; the site is for the global GTA audience. Fan-made disclaimer must remain.
 - Microsoft Clarity uses the existing site project `x9iflmg36h`; copy/filter events are deliberately generic (no search text is sent).
 
 ## QA expectations
 
-After content/JS changes, rebuild and run the unit tests. In a browser at 390px and desktop width check: 61 cards, 17 copy buttons, category/ready/search/reset states, copy feedback, no horizontal overflow. Preview locally before pushing; no deployment of stale or guessed content.
+After content/JS changes, rebuild and run the unit tests. In a browser at 390px and desktop width check: 61 cards, 61 copy buttons, category/search/reset states, copy feedback, no horizontal overflow. Preview locally before pushing; no deployment of stale or guessed content. Clarity copy and filter events are already installed; do not send the search text.

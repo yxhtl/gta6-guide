@@ -234,7 +234,7 @@ img, svg { max-width: 100%; }
 .status-cell { padding: 13px 14px; border-radius: 14px; background: rgba(5, 2, 12, 0.45); border: 1px solid rgba(255, 255, 255, 0.08); }
 .status-cell .number { display: block; font-family: var(--display); font-size: 1.9rem; line-height: 1.1; }
 .status-cell.ready .number { color: var(--cyan); }
-.status-cell.pending .number { color: var(--pink-soft); }
+.status-cell.accent .number { color: var(--pink-soft); }
 .status-cell .label { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
 .status-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 20px; }
 .dp-mini {
@@ -413,8 +413,6 @@ img, svg { max-width: 100%; }
 .chip:hover { color: var(--ink); border-color: var(--line-strong); }
 .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #160718; }
 .chip .count { font-family: var(--mono); font-size: 0.72rem; font-weight: 400; opacity: 0.72; }
-.ready-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.85rem; font-weight: 700; cursor: pointer; user-select: none; }
-.ready-toggle input { width: 17px; height: 17px; accent-color: var(--cyan); cursor: pointer; }
 .result-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; color: var(--muted); font-size: 0.86rem; }
 .result-line strong { color: var(--ink); }
 .legend { display: inline-flex; align-items: center; gap: 6px; color: var(--faint); font-size: 0.78rem; }
@@ -449,7 +447,6 @@ img, svg { max-width: 100%; }
   width: 3px;
   background: linear-gradient(var(--cyan), var(--pink));
 }
-.cheat-card[data-has-code="false"] { background: linear-gradient(160deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008)), rgba(15, 9, 25, 0.68); }
 .cheat-card:hover { border-color: rgba(255, 255, 255, 0.28); }
 .cheat-card[data-has-code="true"]:hover { border-color: rgba(56, 232, 242, 0.6); }
 .cheat-body { min-width: 0; }
@@ -458,7 +455,6 @@ img, svg { max-width: 100%; }
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.07em; line-height: 1.45; text-transform: uppercase; }
 .badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .badge.ready { color: var(--cyan); background: rgba(56, 232, 242, 0.1); }
-.badge.pending { color: var(--faint); background: rgba(255, 255, 255, 0.055); }
 .cheat-name { font-size: 1.32rem; line-height: 1.2; letter-spacing: -0.015em; color: var(--ink); overflow-wrap: anywhere; }
 .cheat-effect { margin-top: 7px; color: var(--muted); font-size: 0.93rem; line-height: 1.5; }
 .cheat-unlock { display: flex; align-items: flex-start; gap: 7px; margin-top: 14px; color: var(--faint); font-size: 0.8rem; line-height: 1.45; }
@@ -502,8 +498,6 @@ img, svg { max-width: 100%; }
 .copy-btn.copied { background: rgba(114, 255, 193, 0.15); border-color: var(--green); color: var(--green); }
 .copy-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
 .no-js .copy-btn { display: none; }
-.no-code { display: flex; align-items: center; gap: 9px; border-top: 1px dashed var(--line); margin-top: 18px; padding-top: 15px; color: var(--faint); font-size: 0.82rem; }
-.no-code::before { content: "?"; display: inline-grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; border: 1px solid var(--line); font-family: var(--mono); font-size: 0.74rem; }
 
 .empty-state { margin: 20px 0 12px; padding: 38px 24px; border-radius: var(--radius); border: 1px dashed var(--line-strong); text-align: center; }
 .empty-state h2 { font-size: 1.24rem; }

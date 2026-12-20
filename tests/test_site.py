@@ -50,10 +50,10 @@ class SiteBuildTests(unittest.TestCase):
         cls.cheats_html = (ROOT / "cheats.html").read_text(encoding="utf-8")
         cls.home_html = (ROOT / "index.html").read_text(encoding="utf-8")
 
-    def test_dataset_has_full_index_and_only_published_sequences(self) -> None:
+    def test_dataset_has_all_61_dpad_sequences(self) -> None:
         cheats = self.data["cheats"]
         self.assertEqual(len(cheats), 61)
-        self.assertEqual(sum(c.get("code") is not None for c in cheats), 17)
+        self.assertEqual(sum(c.get("code") is not None for c in cheats), 61)
         self.assertEqual(len({c["id"] for c in cheats}), 61)
         counts = Counter(c["category"] for c in cheats)
         for category in self.data["categories"]:
@@ -61,17 +61,20 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(set(counts), {c["id"] for c in self.data["categories"]})
         for cheat in cheats:
             self.assertTrue(cheat["name"] and cheat["effect"] and cheat["unlock"])
-            if cheat["code"] is not None:
-                self.assertTrue(set(cheat["code"]) <= {"↑", "↓", "←", "→"})
+            self.assertTrue(cheat["code"])
+            self.assertTrue(set(cheat["code"]) <= {"↑", "↓", "←", "→"})
 
     def test_cheats_page_renders_every_entry_and_input(self) -> None:
         self.assertEqual(len(re.findall(r'class="cheat-card ', self.cheats_html)), 61)
-        self.assertEqual(self.cheats_html.count('class="copy-btn"'), 17)
-        self.assertEqual(self.cheats_html.count('class="badge pending"'), 44)
+        self.assertEqual(self.cheats_html.count('class="copy-btn"'), 61)
+        self.assertEqual(self.cheats_html.count('class="badge ready"'), 61)
+        self.assertNotIn("Code not published", self.cheats_html)
+        self.assertNotIn("ready-only", self.cheats_html)
         for cheat in self.data["cheats"]:
             self.assertIn(f'id="cheat-{cheat["id"]}"', self.cheats_html)
             self.assertIn(html_lib.escape(cheat["unlock"], quote=True), self.cheats_html)
-        for code in ("↑→↓←↑←↓→", "↓↑←←→↓↓↑→", "↓↓↑→→↑←←→→"):
+            self.assertIn(f'data-code="{cheat["code"]}"', self.cheats_html)
+        for code in ("↑←→↑↑←→↑←→", "→↓↓→↓→→↓", "↓↓↑→→↑←←←←"):
             self.assertIn(f'data-code="{code}"', self.cheats_html)
 
     def test_pages_are_indexable_and_canonical_except_404(self) -> None:
@@ -118,13 +121,18 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertTrue(target.exists(), f"{name}: broken internal reference {ref}")
 
     def test_toolbar_and_filter_markup_is_unique(self) -> None:
-        for element_id in ("cheat-search", "search-clear", "ready-only", "result-count", "cheat-grid", "empty-state", "reset-filters"):
+        for element_id in ("cheat-search", "search-clear", "result-count", "cheat-grid", "empty-state", "reset-filters"):
             self.assertEqual(self.cheats_html.count(f'id="{element_id}"'), 1)
         for cat in self.data["categories"]:
             self.assertEqual(self.cheats_html.count(f'data-filter="{cat["id"]}"'), 1)
         self.assertIn('<script src="/js/cheats.js" defer></script>', self.cheats_html)
         self.assertIn('aria-live="polite"', self.cheats_html)
         self.assertIn('<noscript>', self.cheats_html)
+        for source in ("shiftdelete.net/en/gta-6-cheats", "game8.co/games/GTA-6/archives/638611", "videogameschronicle.com"):
+            self.assertIn(source, self.cheats_html)
+        about = (ROOT / "about.html").read_text(encoding="utf-8")
+        for source in ("ShiftDelete", "Game8", "VGC", "Eurogamer", "GameLeap", "Vandal"):
+            self.assertIn(source, about)
 
     def test_sitemap_lists_only_live_pages(self) -> None:
         tree = ET.parse(ROOT / "sitemap.xml")
