@@ -1,83 +1,37 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+## Project
 
-## 项目概述
+GTA6 Guide is a focused GTA 6 cheat-code finder, rebuilt after launch. Live at https://gta6.yxhtl.com — pushed to `master`, served by GitHub Pages from the repository root with the custom domain in `CNAME`.
 
-GTA6 Guide — 静态攻略网站，Python 构建脚本读取 CSV 数据 + HTML 模板 → 生成纯静态页面，托管于 GitHub Pages。
+The old pre-launch CSV/template site was removed on 20 December 2026. Do not recreate its pre-order, money, missions, weapons, vehicles, collectibles, side-mission or Online placeholders. They contained predictions/empty data and were briefly noindexed on 19 December; all noindex holds and stale claims must stay gone.
 
-**线上地址**: `https://gta6.yxhtl.com`
-**部署方式**: push master 即上线（GitHub Pages 自动构建）
+## Commands
 
-## 常用命令
-
-```bash
-python scripts/build.py    # 构建全站（清理旧 HTML → 生成页面 → sitemap + robots）
+```powershell
+python scripts/build.py
+python -m unittest discover -s tests -v
 ```
 
-构建输出 43 个 URL：首页、pre-order、cheats、money-guide、privacy、online、32 个 mission 详情页、5 个分类列表页 + sitemap.xml + robots.txt。
+## Architecture
 
-## 架构
+- `data/cheats.json` — single source of truth: categories, 61 cheats, 17 published D-pad sequences, optional notes. `code: null` means the input is not widely published; do not fill it with a guess.
+- `scripts/build.py` — standard-library generator. Produces `index.html`, `cheats.html`, `about.html`, `privacy.html`, `404.html`, `sitemap.xml`, `robots.txt`. Page copy is in this file; edit it there.
+- `scripts/make_og.py` — optional Pillow script for `css/og-image.png`.
+- `tests/test_site.py` — regenerates pages and checks data counts, internal links, duplicate IDs, canonical/noindex, source-era stale phrases, old paths removed and sitemap.
+- `css/style.css`, `js/cheats.js`, `favicon.svg` — static assets.
+- `CNAME`, `BingSiteAuth.xml`, `.nojekyll` — keep at root for GitHub Pages/Bing.
 
-### 数据流
+## Content rules
 
-```
-data/*.csv  →  build.py  →  templates/*.html  →  生成的 HTML 页面
-```
+- Launch fact: GTA VI launched 19 November 2026 on PS5 and Xbox Series X|S (Rockstar newswire).
+- Cheats: finish the main story first; each cheat then has its own unlock task. Using cheats disables saving and achievements/trophies for that session. Input uses D-pad only, same on PS5/Xbox; hold L1+R1 or LB+RB from the in-game phone.
+- The data was compiled 20 Dec 2026 from public guides (Eurogamer, GameLeap, Vandal) listed on `cheats.html`. We have not play-tested every sequence; say "published" not "verified by us".
+- Do not add GTA 5 phone numbers or unsupported sequences. Keep the 17/44 split until sources support a change, and update tests/counts with data.
+- `noindex` belongs only on `404.html`. All other pages must have a self-referencing canonical and no `noindex`.
+- Visible copy is English; the site is for the global GTA audience. Fan-made disclaimer must remain.
+- Microsoft Clarity uses the existing site project `x9iflmg36h`; copy/filter events are deliberately generic (no search text is sent).
 
-- **`data/`** — CSV 数据源（missions.csv 有 32 条，weapons/vehicles/collectibles/side-missions 目前为空）
-- **`templates/`** — HTML 模板，用 `{{PLACEHOLDER}}` 语法
-- **`scripts/build.py`** — 唯一的构建脚本，约 1100 行，包含所有页面生成逻辑
-- **`css/style.css`** — 全局样式，Vice City 霓虹合成波主题
+## QA expectations
 
-### 模板系统
-
-用 `replace_all(text, vars_dict)` 做纯字符串替换（不是 Jinja，是自己写的）。`{{KEY}}` 默认走 `html.escape()`，要跳过转义用 `safe_html()` 包裹。
-
-**4 个模板文件：**
-
-| 模板 | 用在哪 | 备注 |
-|------|--------|------|
-| `generic.html` | 首页、pre-order、cheats、money-guide、privacy、online | 最通用，有 `PREORDER_ACTIVE`/`CHEATS_ACTIVE`/`MONEY_ACTIVE` 导航高亮 |
-| `mission.html` | 32 个主线 + N 个支线任务详情页 | 含 Structured Data (ld+json)，面包屑 + 上下页导航 |
-| `item.html` | weapons/vehicles/collectibles 详情页 | stats-grid 布局，同样含 ld+json |
-| `index-template.html` | 分类列表页（story-missions/、weapons/ 等） | grid-list 布局 |
-
-所有模板共享同一套页面过渡动画（overlay: cover → covering → reveal，`overlay-art.svg`），由内联 JS 驱动。
-
-### build.py 核心函数
-
-- `gen_homepage()` — 首页（preorder-hero + 双栏引导 + category-grid）
-- `gen_generic(filename, title, h1, meta, content, active_nav)` — 通用内容页
-- `gen_mission(row, i, prev, next)` — 单任务页
-- `gen_item(row, category)` — 单武器/载具页
-- `gen_collectible(row)` — 单收集品页
-- `gen_side_mission(row, i, prev, next)` — 单支线任务页
-- `gen_index(category_name, items, css_path, home_path)` — 分类列表页
-- `gen_sitemap(pages)` / `gen_robots()` — SEO 文件
-
-### SEO 多样性
-
-每个页面类型有 3 个结构变体（`hash_seed(name) % 3`），段落顺序和标题措辞不同，避免全部页面结构一模一样。同一页面多次构建结果一致（基于 MD5 取模）。
-
-### 页面过渡动画
-
-三态 overlay 系统，阻止内部链接跳转时的白屏闪烁：
-1. `cover` — 伪装标签页滑入遮住整个页面（280ms 后跳转）
-2. `covering` — 到达新页面时先遮住，然后
-3. `reveal` — 滑走露出新页面内容（transitionend 或 600ms 兜底清理）
-
-只拦截内部 `.html` 和目录链接，`#` 锚点、外链、`download` 属性不走过渡。
-
-### 生成文件（已 gitignored，但实际在仓库中）
-
-构建产物直接输出到仓库根目录和子目录（story-missions/、weapons/ 等），push 到 GitHub Pages 即上线。`sitemap.xml` 和 `robots.txt` 每次构建重新生成。
-
-## 重要约定
-
-- **Python f-string 中的 JS 花括号**：JS 代码里的 `{` 要写成 `{{`，`}` 要写成 `}}`，否则 Python 解析报错
-- **路径前缀**：根目录页面 `CSS_PATH=""`, `HOME_PATH=""`；子目录页面用 `"../"`；online/ 目录用 `"../"`
-- **导航高亮**：`MISSIONS_ACTIVE`、`WEAPONS_ACTIVE`、`VEHICLES_ACTIVE`、`PREORDER_ACTIVE` 等设为 `' class="active"'` 或空字符串
-- **根目录特殊文件**：`CNAME`（`gta6.yxhtl.com`）、`BingSiteAuth.xml`（Bing Webmaster 验证）必须放在仓库根目录
-- **CSV 字段约束**：mission CSV 的 `steps` 用 `|` 分隔子步骤，`tips` 和 `trivia` 为可选字段
-- **预处理内容**：pre-order 页面所有价格/版本/渠道数据均为预测，6 月 25 日预购开启后需替换为真实数据
+After content/JS changes, rebuild and run the unit tests. In a browser at 390px and desktop width check: 61 cards, 17 copy buttons, category/ready/search/reset states, copy feedback, no horizontal overflow. Preview locally before pushing; no deployment of stale or guessed content.
