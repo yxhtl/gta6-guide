@@ -30,8 +30,8 @@ python -m unittest discover -s tests -v
 - Do not add GTA 5 phone numbers or unsupported sequences. The earlier 17/44 split is obsolete; all 61 codes are published and rendered. When upstream changes, update data, tests and counts together. Cycle Weather has conflicting unlock reports; keep the note in `data/cheats.json`.
 - `noindex` belongs only on `404.html`. All other pages must have a self-referencing canonical and no `noindex`.
 - Visible copy is English; the site is for the global GTA audience. Fan-made disclaimer must remain.
-- Microsoft Clarity uses the existing site project `x9iflmg36h`; copy/filter events are deliberately generic (no search text is sent).
+- Measurement is Microsoft Clarity (`x9iflmg36h`) plus Google Analytics 4 (`G-HM32STKNVV`, shared with yxhtl.com). `js/cheats.js` sends `copy_cheat_code`, `filter_cheat_category` events to both via its `track()` helper; events are deliberately generic (no search text is sent). GA4 is the accessible traffic dashboard for the current Google account; the logged-in account could not open the old Clarity project.
 
 ## QA expectations
 
-After content/JS changes, rebuild and run the unit tests. In a browser at 390px and desktop width check: 61 cards, 61 copy buttons, category/search/reset states, copy feedback, no horizontal overflow. Preview locally before pushing; no deployment of stale or guessed content. Clarity copy and filter events are already installed; do not send the search text.
+After content/JS changes, rebuild and run the unit tests. In a browser at 390px and desktop width check: 61 cards, 61 copy buttons, category/search/reset states, copy feedback, no horizontal overflow. Preview locally before pushing; no deployment of stale or guessed content. GA4 and Clarity copy/filter events are already installed; do not send the search text. Privacy text must name both tools.

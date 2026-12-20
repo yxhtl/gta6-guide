@@ -24,6 +24,11 @@
     } catch (_) {
       // Analytics must never block the lookup.
     }
+    try {
+      if (typeof window.gtag === "function") window.gtag("event", eventName);
+    } catch (_) {
+      // Analytics must never block the lookup.
+    }
   }
 
   function searchTokens() {

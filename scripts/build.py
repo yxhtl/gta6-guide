@@ -20,6 +20,7 @@ BASE_URL = "https://gta6.yxhtl.com"
 UPDATED_ISO = "2026-12-20"
 UPDATED_HUMAN = "20 December 2026"
 CLARITY_ID = "x9iflmg36h"
+GA_MEASUREMENT_ID = "G-HM32STKNVV"
 ARROW_WORDS = {"↑": "Up", "↓": "Down", "←": "Left", "→": "Right"}
 ALLOWED_ARROWS = set(ARROW_WORDS)
 
@@ -98,6 +99,14 @@ def layout(*, title: str, description: str, path: str, content: str, body_class:
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "{{CLARITY_ID}}");
 </script>
+<!-- Google Analytics 4: same property as yxhtl.com -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={{GA_ID}}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '{{GA_ID}}');
+</script>
 {{EXTRA_HEAD}}
 </head>
 <body class="{{BODY_CLASS}}">
@@ -141,6 +150,7 @@ def layout(*, title: str, description: str, path: str, content: str, body_class:
         "{{DESCRIPTION}}": esc(description),
         "{{CANONICAL}}": esc(canonical),
         "{{CLARITY_ID}}": CLARITY_ID,
+        "{{GA_ID}}": GA_MEASUREMENT_ID,
         "{{EXTRA_HEAD}}": extra_head,
         "{{BODY_CLASS}}": esc(body_class),
         "{{ACTIVE_CHEATS}}": active_cheats,
@@ -505,7 +515,7 @@ def page_privacy() -> str:
       <h2>What we collect</h2>
       <p>GTA6 Guide has no account system, comment box, contact form, newsletter or file upload. Nothing you type into the cheat search is sent to us or stored on a server; filtering happens in your browser.</p>
       <h2>Measurement</h2>
-      <p>This site uses Microsoft Clarity (project ID <code>{CLARITY_ID}</code>) to understand page views and interactions, such as clicking a copy button or a category filter. Clarity may collect device and browser information and use cookies. See <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">Microsoft's privacy statement</a> for how Microsoft handles that data.</p>
+      <p>This site uses Microsoft Clarity (project ID <code>{CLARITY_ID}</code>) and Google Analytics 4 (measurement ID <code>{GA_MEASUREMENT_ID}</code>, the same property used on yxhtl.com) to understand page views and interactions, such as clicking a copy button or a category filter. These tools may collect device and browser information, approximate location and cookie identifiers. See <a href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noopener noreferrer">Microsoft's privacy statement</a> and <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's privacy policy</a> for how they handle that data.</p>
       <h2>Hosting</h2>
       <p>The site is hosted on GitHub Pages. GitHub may process standard technical logs, such as your IP address, browser type and requested URL, to operate and secure the service. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub privacy statement</a>.</p>
       <h2>Ads and affiliates</h2>

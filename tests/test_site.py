@@ -128,6 +128,13 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('<script src="/js/cheats.js" defer></script>', self.cheats_html)
         self.assertIn('aria-live="polite"', self.cheats_html)
         self.assertIn('<noscript>', self.cheats_html)
+        self.assertIn("googletagmanager.com/gtag/js?id=G-HM32STKNVV", self.cheats_html)
+        self.assertIn("gtag('config', 'G-HM32STKNVV')", self.cheats_html)
+        self.assertIn('window.gtag("event", eventName)', (ROOT / "js" / "cheats.js").read_text(encoding="utf-8"))
+        privacy = (ROOT / "privacy.html").read_text(encoding="utf-8")
+        self.assertIn("Google Analytics 4", privacy)
+        self.assertIn("G-HM32STKNVV", privacy)
+        self.assertIn("policies.google.com/privacy", privacy)
         for source in ("shiftdelete.net/en/gta-6-cheats", "game8.co/games/GTA-6/archives/638611", "videogameschronicle.com"):
             self.assertIn(source, self.cheats_html)
         about = (ROOT / "about.html").read_text(encoding="utf-8")

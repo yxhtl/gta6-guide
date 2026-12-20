@@ -16,7 +16,7 @@ The old pre-launch pages (pre-order predictions, empty mission/weapon/vehicle se
 - Plain HTML, CSS and JavaScript — no framework, no runtime dependencies, no build on deploy.
 - GitHub Pages with the custom domain in `CNAME`.
 - `python scripts/build.py` (standard library only) regenerates the HTML pages, sitemap and robots file from `data/cheats.json`.
-- Microsoft Clarity (existing project `x9iflmg36h`) measures page views and copy/filter interactions.
+- Microsoft Clarity (existing project `x9iflmg36h`) and Google Analytics 4 (property tag `G-HM32STKNVV`, shared with `yxhtl.com`) measure page views and copy/filter interactions. The GA4 property is the accessible traffic source for this account; the Clarity project ID was not accessible under the available Google login.
 - `css/og-image.png` is a 1200×630 share card. `python scripts/make_og.py` regenerates it if Pillow is available.
 - `favicon.svg` is self-contained.
 
